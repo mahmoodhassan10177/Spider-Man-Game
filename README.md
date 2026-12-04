@@ -16,16 +16,25 @@ The player controls Spider-Man across rooftop sections, jumps between obstacles,
 - Pause menu with resume, music mute, sound-effect mute, and slow-motion options
 - Game Over screen with final score and restart option
 - Custom image, font, and audio assets
+- Start screen, levels, and a saved best score
+- Responsive canvas and saved sound settings
+- Web ammunition that slowly recharges
 
 ## Controls
 
 | Key | Action |
 | --- | --- |
-| `←` | Move left |
-| `→` | Move right |
-| `↑` | Jump |
+| `←` / `A` | Move left |
+| `→` / `D` | Move right |
+| `↑` / `W` | Jump |
 | `Spacebar` | Shoot web |
-| `Esc` | Pause / Resume |
+| `Esc` / `P` | Pause / Resume |
+| `Enter` | Start |
+| `Enter` / `R` | Restart after Game Over |
+| `M` | Mute / unmute music |
+| `F` | Fullscreen |
+
+Touch devices get on-screen buttons for moving, jumping and shooting.
 
 ## Getting Started
 
@@ -46,6 +55,7 @@ Spider-Man-Game/
 │   ├── old-theme.mp3
 │   └── shooting-web.mp3
 ├── css/
+│   ├── page.css
 │   └── spiderman-game.css
 ├── fonts/
 │   ├── Adventure.ttf
@@ -76,7 +86,7 @@ No JavaScript framework or package installation is required.
 
 - Keep `audio/`, `css/`, `fonts/`, and `images/` alongside `index.html` and `spiderman-game.js`. The game loads these assets using relative paths.
 - The game canvas is initialized at **711 × 400** pixels.
-- The game starts loading its image assets when the page is opened.
+- Images load when the page opens; play begins after pressing START.
 - The source code identifies the original author in the HTML metadata as **Chandula Janith (RedEdge967)**. Retain appropriate attribution if you redistribute or modify the project.
 - Check the usage rights of included images, fonts, and audio before publishing or redistributing the project.
 
