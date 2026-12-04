@@ -356,8 +356,8 @@ SpidermanGame.prototype.showPauseMenu = function() {
 	var top = canvasRect.top;
 
 	this.pauseMenu.style.display = "block";
-	this.pauseMenu.style.left = (left + this.canvas.width / 2) + "px";
-	this.pauseMenu.style.top = (top + this.canvas.height / 2) + "px";
+	this.pauseMenu.style.left = (left + canvasRect.width / 2) + "px";
+	this.pauseMenu.style.top = (top + canvasRect.height / 2) + "px";
 }
 
 SpidermanGame.prototype.showGameoverMenu = function() {
@@ -369,8 +369,8 @@ SpidermanGame.prototype.showGameoverMenu = function() {
 	var top = canvasRect.top;
 
 	this.gameoverMenu.style.display = "block";
-	this.gameoverMenu.style.left = (left + this.canvas.width / 2) + "px";
-	this.gameoverMenu.style.top = (top + this.canvas.height / 2) + "px";
+	this.gameoverMenu.style.left = (left + canvasRect.width / 2) + "px";
+	this.gameoverMenu.style.top = (top + canvasRect.height / 2) + "px";
 }
 
 SpidermanGame.prototype.pause = function() {
