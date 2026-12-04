@@ -376,6 +376,7 @@ SpidermanGame.prototype.showGameoverMenu = function() {
 
 SpidermanGame.prototype.pause = function() {
 	this.paused = true;
+	this.pauseSound(AUDIO_LOOP[this.currentTrack]);
 	this.showPauseMenu();
 };
 
@@ -383,6 +384,7 @@ SpidermanGame.prototype.unpause = function() {
 	this.paused = false;
 
 	this.pauseMenu.style.display = "none";
+	this.resumeMusic();
 
 	this.update();
 }
@@ -604,12 +606,14 @@ SpidermanGame.prototype.restart = function() {
 
 	this.gameoverMenu.style.display = "none";
 	this.pauseMenu.style.display = "none";
+	this.resumeMusic();
 
 	this.update();
 }
 
 SpidermanGame.prototype.gameover = function() {
 	this.gameIsOver = true;
+	this.pauseSound(AUDIO_LOOP[this.currentTrack]);
 
 	this.showGameoverMenu();
 }
