@@ -203,7 +203,7 @@ SpidermanGame.prototype.load = function() {
 		if (keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
 
 		// fire this on the FIRST keydown callback
-		if (keyCode == KEY.ESC && !self.escapeKey) {
+		if (keyCode == KEY.ESC && !self.escapeKey && !self.gameIsOver) {
 			self.escapeKey = true;
 			if (self.paused) {
 				self.unpause();
@@ -381,6 +381,7 @@ SpidermanGame.prototype.pause = function() {
 };
 
 SpidermanGame.prototype.unpause = function() {
+	if (!this.paused) return;
 	this.paused = false;
 
 	this.pauseMenu.style.display = "none";
