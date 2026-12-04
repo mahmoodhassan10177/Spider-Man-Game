@@ -760,11 +760,19 @@ SpiderMan.prototype.stateImage = function() {
 	return image;
 }
 
+var KEY_ALIASES = {
+	65: KEY.ARROW_LEFT,
+	68: KEY.ARROW_RIGHT,
+	87: KEY.ARROW_UP,
+};
+
 SpiderMan.prototype.keydown = function(keyCode) {
+	keyCode = KEY_ALIASES[keyCode] || keyCode;
 	if (!this.keyIsDown(keyCode)) this.keydowns.push(keyCode);
 }
 
 SpiderMan.prototype.keyup = function(keyCode) {
+	keyCode = KEY_ALIASES[keyCode] || keyCode;
 	this.runningFrame = 0;
 
 	if (keyCode == KEY.ARROW_RIGHT || keyCode == KEY.ARROW_LEFT) {
