@@ -68,7 +68,7 @@ var KEY = {
 	ARROW_DOWN: 40,
 	SPACEBAR: 32,
 	A: 65,
-	S: 87,
+	S: 83,
 	D: 68,
 	W: 87,
 	ESC: 27,
