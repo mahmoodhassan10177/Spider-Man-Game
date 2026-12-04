@@ -67,3 +67,19 @@ button.spiderman-game-menu-button {
 button.spiderman-game-menu-button:focus-visible {
 	outline: 2px solid red;
 }
+
+.spiderman-game-menu-container {
+	background: rgba(0, 0, 0, 0.8);
+	border-radius: 8px;
+	padding: 8px 20px;
+	white-space: nowrap;
+}
+
+.spiderman-game-menu-container .spiderman-game-menu-title,
+.spiderman-game-menu-container .spiderman-game-menu-button {
+	color: #fff;
+}
+
+.spiderman-game-menu-container .spiderman-game-menu-button:hover {
+	color: #ff5a5a;
+}

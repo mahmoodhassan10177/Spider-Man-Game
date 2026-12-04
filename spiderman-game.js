@@ -229,10 +229,32 @@ SpidermanGame.prototype.load = function() {
 		// stop arrows and space from scrolling the page (menu buttons keep Space)
 		if (e.target.tagName != "BUTTON" && keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
 
+		if (self.waiting) {
+			if (keyCode == 13) {
+				e.preventDefault();
+				self.start();
+			}
+			return;
+		}
+
 		// Enter or R restarts from the Game Over screen
 		if (self.gameIsOver && (keyCode == 13 || keyCode == 82)) {
 			self.restart();
 			return;
+		}
+
+		// M toggles music, using the menu button so its label stays correct
+		if (keyCode == 77 && !e.repeat) {
+			self.pauseMenu.querySelector(".spiderman-game-menu-button-mute-music").click();
+		}
+
+		// F toggles fullscreen
+		if (keyCode == 70 && !e.repeat) {
+			if (document.fullscreenElement) {
+				document.exitFullscreen();
+			} else if (document.documentElement.requestFullscreen) {
+				document.documentElement.requestFullscreen();
+			}
 		}
 
 		// fire this on the FIRST keydown callback
@@ -263,11 +285,27 @@ SpidermanGame.prototype.load = function() {
 		var held = self.spiderman.keydowns.slice();
 		for (var i = 0; i < held.length; i++) self.spiderman.keyup(held[i]);
 		self.escapeKey = false;
-		if (self.scene.spiderman && !self.paused && !self.gameIsOver) self.pause();
+		if (self.scene.spiderman && !self.waiting && !self.paused && !self.gameIsOver) self.pause();
+	});
+
+	var touchButtons = document.querySelectorAll(".touch-controls button");
+	Array.prototype.forEach.call(touchButtons, function(button) {
+		var keyCode = Number(button.getAttribute("data-key"));
+		button.addEventListener("pointerdown", function(e) {
+			e.preventDefault();
+			self.resumeMusic();
+			self.spiderman.keydown(keyCode);
+		});
+		["pointerup", "pointercancel", "pointerleave"].forEach(function(type) {
+			button.addEventListener(type, function() {
+				if (self.spiderman.keyIsDown(keyCode)) self.spiderman.keyup(keyCode);
+			});
+		});
 	});
 
 	window.addEventListener("resize", function() {
 		// resizing might change the canvas position, re position the menu if it is visible
+		if (self.waiting) self.positionStartMenu();
 		if (self.paused) {
 			self.showPauseMenu();
 		}
@@ -313,9 +351,11 @@ SpidermanGame.prototype.load = function() {
 
 				self.scene.spiderman = spiderman;
 				self.scene.roofs = [roof];
+				// place Spider-Man on the roof for the still first frame
+				spiderman.y = roof.y - self.resources.STANDING.height * spiderman.scale - 1;
 				self.update();
+				self.showStartMenu();
 				self.run();
-				self.playSound(AUDIO_LOOP[0], false, 0);
 
 				// if game was muted in initial options
 				if (self.muted) self.mute();
@@ -374,6 +414,39 @@ SpidermanGame.prototype.unmute = function() {
 	for (var i = 0; i < AUDIO_LOOP.length; i++) {
 		AUDIO_RESOURCES[AUDIO_LOOP[i]].volume = 1;
 	}
+}
+
+// freeze the first frame until the player presses start
+SpidermanGame.prototype.showStartMenu = function() {
+	var self = this;
+	var menu = document.createElement("div");
+	menu.className = "spiderman-game-menu-container";
+	menu.innerHTML =
+		'<div class="spiderman-game-menu-title">SPIDER-MAN</div>' +
+		'<button type="button" class="spiderman-game-menu-button">START</button>';
+	menu.querySelector("button").onclick = function() {
+		self.start();
+	}
+	document.body.appendChild(menu);
+	this.startMenu = menu;
+	this.waiting = true;
+	this.positionStartMenu();
+	menu.querySelector("button").focus();
+}
+
+SpidermanGame.prototype.positionStartMenu = function() {
+	var rect = this.canvas.getBoundingClientRect();
+	this.startMenu.style.display = "block";
+	this.startMenu.style.left = (rect.left + rect.width / 2) + "px";
+	this.startMenu.style.top = (rect.top + rect.height / 2) + "px";
+}
+
+SpidermanGame.prototype.start = function() {
+	if (!this.waiting) return;
+	this.waiting = false;
+	this.startMenu.style.display = "none";
+	this.startMenu.querySelector("button").blur();
+	this.resumeMusic();
 }
 
 SpidermanGame.prototype.showPauseMenu = function() {
@@ -441,7 +514,7 @@ SpidermanGame.prototype.currentTrack = 0;
 // plays the current music track if it is not already playing
 SpidermanGame.prototype.resumeMusic = function() {
 	var track = AUDIO_RESOURCES[AUDIO_LOOP[this.currentTrack]];
-	if (track.paused && !this.paused && !this.gameIsOver) this.playSound(track);
+	if (track.paused && !this.waiting && !this.paused && !this.gameIsOver) this.playSound(track);
 }
 
 SpidermanGame.prototype.pauseSound = function(audio) {
@@ -503,6 +576,7 @@ SpidermanGame.prototype.drawEnemies = function() {
 }
 
 SpidermanGame.prototype.update = function() {
+	if (this.waiting) return;
 	if (this.paused) return;
 	if (this.gameIsOver) return;
 
