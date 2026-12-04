@@ -212,6 +212,7 @@ SpidermanGame.prototype.load = function() {
 			}
 		}
 
+		self.resumeMusic();
 		self.spiderman.keydown(e.keyCode || e.which);
 	});
 
@@ -401,9 +402,20 @@ SpidermanGame.prototype.playSound = function(audio, clone, currentTime) {
 			audio.currentTime = currentTime;
 		}
 
-		return audio.play();
+		var playing = audio.play();
+		// browsers block audio until the user interacts with the page
+		if (playing && playing.catch) playing.catch(function() {});
+		return playing;
 	}
 };
+
+SpidermanGame.prototype.currentTrack = 0;
+
+// plays the current music track if it is not already playing
+SpidermanGame.prototype.resumeMusic = function() {
+	var track = AUDIO_RESOURCES[AUDIO_LOOP[this.currentTrack]];
+	if (track.paused && !this.paused && !this.gameIsOver) this.playSound(track);
+}
 
 SpidermanGame.prototype.pauseSound = function(audio) {
 	if (audio && audio.pause) {
