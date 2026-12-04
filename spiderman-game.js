@@ -636,7 +636,7 @@ SpiderMan.prototype.hasStates = function(states) {
 	states = states.split(" ");
 	var hasStates = true;
 	for (var i = 0; i < states.length; i++) {
-		hasState = hasState && this.hasState(states[i]);
+		hasStates = hasStates && this.hasState(states[i]);
 	}
 	return hasStates;
 }
@@ -650,6 +650,7 @@ SpiderMan.prototype.removeState = function(state) {
 		for (var i = 0; i < state.length; i++) {
 			this.removeState(state[i]);
 		}
+		return;
 	}
 
 	if (this.hasState(state)) this.states.splice(this.states.indexOf(state), 1);
