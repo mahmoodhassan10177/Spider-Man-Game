@@ -224,6 +224,14 @@ SpidermanGame.prototype.load = function() {
 		self.spiderman.keyup(keyCode);
 	});
 
+	// keyup is never delivered once focus is lost, so release keys and pause
+	window.addEventListener("blur", function() {
+		var held = self.spiderman.keydowns.slice();
+		for (var i = 0; i < held.length; i++) self.spiderman.keyup(held[i]);
+		self.escapeKey = false;
+		if (self.scene.spiderman && !self.paused && !self.gameIsOver) self.pause();
+	});
+
 	window.addEventListener("resize", function() {
 		// resizing might change the canvas position, re position the menu if it is visible
 		if (self.paused) {
