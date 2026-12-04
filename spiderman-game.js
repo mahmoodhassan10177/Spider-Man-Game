@@ -454,6 +454,11 @@ SpidermanGame.prototype.pauseSound = function(audio) {
 	}
 }
 
+// one level for every 5 defeated enemies
+SpidermanGame.prototype.level = function() {
+	return Math.floor(this.score / 5) + 1;
+}
+
 SpidermanGame.prototype.drawBackground = function() {
 	var background = this.resources.BACKGROUND;
 	var backgroundWidth = background.width;
@@ -524,6 +529,8 @@ SpidermanGame.prototype.update = function() {
 	this.ctx.textAlign = "center";
 	this.ctx.textBaseline = "top";
 	this.ctx.fillText(this.score, this.canvas.width / 2, 5);
+	this.ctx.font = "12px SpidermanGamePixelFont, Monospace, Helvetica";
+	this.ctx.fillText("LEVEL " + this.level(), this.canvas.width / 2, 30);
 
 	var flying = projectiles.slice();
 	for (var i = 0; i < flying.length; i++) {
@@ -1184,7 +1191,7 @@ Enemy.prototype.update = function() {
 
 	var isInScreen = this.x - this.game.cameraX <= this.canvas.width;
 
-	if (this.frame % 100 === 0 && isInScreen) {
+	if (this.frame % Math.max(50, 110 - this.game.level() * 10) === 0 && isInScreen) {
 		this.shoot();
 	}
 
