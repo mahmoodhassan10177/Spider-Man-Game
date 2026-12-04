@@ -243,6 +243,11 @@ SpidermanGame.prototype.load = function() {
 			return;
 		}
 
+		// M toggles music, using the menu button so its label stays correct
+		if (keyCode == 77 && !e.repeat) {
+			self.pauseMenu.querySelector(".spiderman-game-menu-button-mute-music").click();
+		}
+
 		// fire this on the FIRST keydown callback
 		if ((keyCode == KEY.ESC || keyCode == 80) && !self.escapeKey && !self.gameIsOver) {
 			self.escapeKey = true;
