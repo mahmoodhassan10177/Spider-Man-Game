@@ -77,6 +77,25 @@ var DIRECTION = {
 	LEFT: -1,
 }
 
+var STORAGE_KEY = "spiderman-game";
+
+// storage can be unavailable (private windows, blocked site data)
+function loadSettings() {
+	try {
+		return JSON.parse(window.localStorage.getItem(STORAGE_KEY)) || {};
+	} catch (e) {
+		return {};
+	}
+}
+
+function saveSetting(name, value) {
+	try {
+		var settings = loadSettings();
+		settings[name] = value;
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+	} catch (e) {}
+}
+
 function SpidermanGame(opts) {
 	var options = {
 		canvas: "canvas",
@@ -94,6 +113,10 @@ function SpidermanGame(opts) {
 
 		this[option] = options[option];
 	}
+
+	var saved = loadSettings();
+	if (!("muted" in opts) && "muted" in saved) this.muted = saved.muted;
+	if (!("soundEffects" in opts) && "soundEffects" in saved) this.soundEffects = saved.soundEffects;
 
 	// how many frames have passed
 	this.frame = 0;
@@ -154,6 +177,7 @@ SpidermanGame.prototype.load = function() {
 			self.soundEffects = true;
 			this.innerHTML = "MUTE SOUNDS";
 		}
+		saveSetting("soundEffects", self.soundEffects);
 	}
 
 	menu.querySelector(".spiderman-game-menu-button-mute-music").onclick = function() {
@@ -164,6 +188,7 @@ SpidermanGame.prototype.load = function() {
 			self.mute();
 			this.innerHTML = "UNMUTE MUSIC";
 		}
+		saveSetting("muted", self.muted);
 	}
 
 	menu.querySelector(".spiderman-game-menu-button-mute-slowmotion").onclick = function() {
@@ -173,6 +198,8 @@ SpidermanGame.prototype.load = function() {
 			self.setSlowmotion(true);
 		}
 	}
+	if (!this.soundEffects) menu.querySelector(".spiderman-game-menu-button-mute-sounds").innerHTML = "UNMUTE SOUNDS";
+	if (this.muted) menu.querySelector(".spiderman-game-menu-button-mute-music").innerHTML = "UNMUTE MUSIC";
 	document.body.appendChild(menu);
 	this.pauseMenu = menu;
 
@@ -334,16 +361,16 @@ SpidermanGame.prototype.setSlowmotion = function(slowmo) {
 SpidermanGame.prototype.mute = function() {
 	this.muted = true;
 
-	for (var audio in AUDIO_RESOURCES) {
-		AUDIO_RESOURCES[audio].volume = 0;
+	for (var i = 0; i < AUDIO_LOOP.length; i++) {
+		AUDIO_RESOURCES[AUDIO_LOOP[i]].volume = 0;
 	}
 }
 
 SpidermanGame.prototype.unmute = function() {
 	this.muted = false;
 
-	for (var audio in AUDIO_RESOURCES) {
-		AUDIO_RESOURCES[audio].volume = 1;
+	for (var i = 0; i < AUDIO_LOOP.length; i++) {
+		AUDIO_RESOURCES[AUDIO_LOOP[i]].volume = 1;
 	}
 }
 
