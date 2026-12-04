@@ -247,13 +247,10 @@ SpidermanGame.prototype.load = function() {
 		var soundName = AUDIO_LOOP[i];
 		var sound = AUDIO_RESOURCES[soundName];
 		sound.setAttribute("data-name", soundName);
-		sound.ontimeupdate = function() {
-			if (this.currentTime >= this.duration) {
-				var current = AUDIO_LOOP.indexOf(this.getAttribute("data-name"));
-				var next = (current + 1) % (AUDIO_LOOP.length);
-				
-				self.playSound(AUDIO_LOOP[next], false, 0);
-			}
+		sound.onended = function() {
+			var current = AUDIO_LOOP.indexOf(this.getAttribute("data-name"));
+			self.currentTrack = (current + 1) % AUDIO_LOOP.length;
+			self.playSound(AUDIO_LOOP[self.currentTrack], false, 0);
 		}
 	}
 
