@@ -476,8 +476,9 @@ SpidermanGame.prototype.update = function() {
 	this.drawRoofs();
 	this.drawEnemies();
 
-	for (var i = 0; i < projectiles.length; i++) {
-		projectiles[i].update();
+	var active = projectiles.slice();
+	for (var i = 0; i < active.length; i++) {
+		active[i].update();
 	}
 
 	spiderman.update();
@@ -815,7 +816,7 @@ SpiderMan.prototype.shoot = function(img) {
 		this.ctx.drawImage(this.game.resources["WEB_PROJECTILE"], x, y - 10, 20, 20);
 
 		this.x += direction * 10;
-		if (this.x - this.game.cameraX >= this.canvas.width || this.x <= 0) this.remove();
+		if (this.x - this.game.cameraX >= this.canvas.width || this.x - this.game.cameraX <= 0) this.remove();
 	}
 
 	web.handleHitWithCharacter = function(character) {
@@ -1068,6 +1069,7 @@ Enemy.prototype.shoot = function() {
 		this.ctx.drawImage(knife, this.x - this.game.cameraX, this.y, knife.width * self.scale / 2, knife.height * self.scale / 2);
 
 		this.x -= 10;
+		if (this.x - this.game.cameraX < -knife.width) this.remove();
 	}
 
 	this.game.addProjectile(projectile);
