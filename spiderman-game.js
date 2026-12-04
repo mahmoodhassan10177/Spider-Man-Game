@@ -124,6 +124,7 @@ function SpidermanGame(opts) {
 
 	this.cameraX = 0;
 	this.score = this.score || 0;
+	this.highScore = saved.highScore || 0;
 
 	this.scene = {
 		spiderman: null,
@@ -208,6 +209,7 @@ SpidermanGame.prototype.load = function() {
 	'<div class="spiderman-game-menu-container">' +
 		'<div class="spiderman-game-menu-title">GAME OVER</div>' +
 		'<div class="spiderman-game-menu-title">FINAL SCORE: <span class="spiderman-game-score">0</span></div>' +
+		'<div class="spiderman-game-menu-title">BEST: <span class="spiderman-game-best">0</span></div>' +
 		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-restart">RESTART</button>' +
 	'</div>';
 	gameoverMenu = gameoverMenu.firstChild;
@@ -390,6 +392,7 @@ SpidermanGame.prototype.showPauseMenu = function() {
 SpidermanGame.prototype.showGameoverMenu = function() {
 	var gameoverMenu = this.gameoverMenu;
 	this.gameoverMenu.querySelector(".spiderman-game-score").innerHTML = this.score;
+	this.gameoverMenu.querySelector(".spiderman-game-best").innerHTML = this.highScore;
 
 	var canvasRect = this.canvas.getBoundingClientRect(); // includes CSS translations
 	var left = canvasRect.left;
@@ -667,6 +670,10 @@ SpidermanGame.prototype.restart = function() {
 SpidermanGame.prototype.gameover = function() {
 	if (this.gameIsOver) return;
 	this.gameIsOver = true;
+	if (this.score > this.highScore) {
+		this.highScore = this.score;
+		saveSetting("highScore", this.highScore);
+	}
 	this.pauseSound(AUDIO_LOOP[this.currentTrack]);
 
 	this.showGameoverMenu();
