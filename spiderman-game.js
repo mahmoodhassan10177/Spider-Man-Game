@@ -489,12 +489,14 @@ SpidermanGame.prototype.update = function() {
 	this.ctx.textBaseline = "top";
 	this.ctx.fillText(this.score, this.canvas.width / 2, 5);
 
-	for (var i = 0; i < projectiles.length; i++) {
-		var projectile = projectiles[i];
+	var flying = projectiles.slice();
+	for (var i = 0; i < flying.length; i++) {
+		var projectile = flying[i];
 		var x = projectile.x;
 		var y = projectile.y;
 
-		var character = this.isCharacterAtPoint(x, y);
+		var character = this.isCharacterAtPoint(x, y,
+			projectile.name == "WEB" ? this.scene.enemies : [this.spiderman]);
 		if (character) {
 			projectile.handleHitWithCharacter(character);
 			character.handleHitWithProjectile(projectile);
@@ -583,9 +585,9 @@ SpidermanGame.prototype.isRoofAtPoint = function(x, y) {
 	return false;
 }
 
-SpidermanGame.prototype.isCharacterAtPoint = function(x, y) {
-	// enemies + spiderman
-	var characters = this.scene.enemies.concat(this.spiderman);
+SpidermanGame.prototype.isCharacterAtPoint = function(x, y, candidates) {
+	// enemies + spiderman by default
+	var characters = candidates || this.scene.enemies.concat(this.spiderman);
 	x -= this.cameraX;
 
 	for (var i = 0; i < characters.length; i++) {
