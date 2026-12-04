@@ -56,3 +56,14 @@
 .spiderman-game-menu-button:active {
 	color: rgb(200, 0, 0);
 }
+button.spiderman-game-menu-button {
+	display: block;
+	width: 100%;
+	background: none;
+	border: 0;
+	cursor: pointer;
+}
+
+button.spiderman-game-menu-button:focus-visible {
+	outline: 2px solid red;
+}

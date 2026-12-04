@@ -135,10 +135,10 @@ SpidermanGame.prototype.load = function() {
 	menu.innerHTML = 
 	'<div class="spiderman-game-menu-container">' +
 		'<div class="spiderman-game-menu-title">PAUSED</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-resume">RESUME</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-sounds">MUTE SOUNDS</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-music">MUTE MUSIC</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-slowmotion">TOGGLE SLOWMOTION</div>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-resume">RESUME</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-sounds">MUTE SOUNDS</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-music">MUTE MUSIC</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-slowmotion">TOGGLE SLOWMOTION</button>' +
 	'</div>';
 	menu = menu.firstChild;
 	menu.style.display = "none";
@@ -181,7 +181,7 @@ SpidermanGame.prototype.load = function() {
 	'<div class="spiderman-game-menu-container">' +
 		'<div class="spiderman-game-menu-title">GAME OVER</div>' +
 		'<div class="spiderman-game-menu-title">FINAL SCORE: <span class="spiderman-game-score">0</span></div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-restart">RESTART</div>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-restart">RESTART</button>' +
 	'</div>';
 	gameoverMenu = gameoverMenu.firstChild;
 
@@ -197,8 +197,8 @@ SpidermanGame.prototype.load = function() {
 	document.addEventListener("keydown", function(e) {
 		var keyCode = e.keyCode || e.which;
 
-		// stop arrows and space from scrolling the page
-		if (keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
+		// stop arrows and space from scrolling the page (menu buttons keep Space)
+		if (e.target.tagName != "BUTTON" && keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
 
 		// Enter or R restarts from the Game Over screen
 		if (self.gameIsOver && (keyCode == 13 || keyCode == 82)) {
