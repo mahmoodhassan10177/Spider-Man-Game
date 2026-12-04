@@ -266,6 +266,21 @@ SpidermanGame.prototype.load = function() {
 		if (self.scene.spiderman && !self.paused && !self.gameIsOver) self.pause();
 	});
 
+	var touchButtons = document.querySelectorAll(".touch-controls button");
+	Array.prototype.forEach.call(touchButtons, function(button) {
+		var keyCode = Number(button.getAttribute("data-key"));
+		button.addEventListener("pointerdown", function(e) {
+			e.preventDefault();
+			self.resumeMusic();
+			self.spiderman.keydown(keyCode);
+		});
+		["pointerup", "pointercancel", "pointerleave"].forEach(function(type) {
+			button.addEventListener(type, function() {
+				if (self.spiderman.keyIsDown(keyCode)) self.spiderman.keyup(keyCode);
+			});
+		});
+	});
+
 	window.addEventListener("resize", function() {
 		// resizing might change the canvas position, re position the menu if it is visible
 		if (self.paused) {
