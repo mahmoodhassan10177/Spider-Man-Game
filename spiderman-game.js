@@ -274,6 +274,7 @@ SpidermanGame.prototype.load = function() {
 		}
 
 		var index = 0;
+		var ctx = self.ctx;
 
 		function loadNext() {
 			if (!reourcesArray[index]) {
@@ -297,6 +298,12 @@ SpidermanGame.prototype.load = function() {
 				index++;
 				self.resources[resource.name] = img;
 				loadNext();
+			}
+			img.onerror = function() {
+				ctx.clearRect(0, 0, self.canvas.width, self.canvas.height);
+				ctx.textAlign = "center";
+				ctx.fillText("Could not load " + resource.source, self.canvas.width / 2, self.canvas.height / 2);
+				reject(new Error("Could not load " + resource.source));
 			}
 			img.src = resource.source;
 		}
