@@ -77,6 +77,25 @@ var DIRECTION = {
 	LEFT: -1,
 }
 
+var STORAGE_KEY = "spiderman-game";
+
+// storage can be unavailable (private windows, blocked site data)
+function loadSettings() {
+	try {
+		return JSON.parse(window.localStorage.getItem(STORAGE_KEY)) || {};
+	} catch (e) {
+		return {};
+	}
+}
+
+function saveSetting(name, value) {
+	try {
+		var settings = loadSettings();
+		settings[name] = value;
+		window.localStorage.setItem(STORAGE_KEY, JSON.stringify(settings));
+	} catch (e) {}
+}
+
 function SpidermanGame(opts) {
 	var options = {
 		canvas: "canvas",
@@ -95,12 +114,17 @@ function SpidermanGame(opts) {
 		this[option] = options[option];
 	}
 
+	var saved = loadSettings();
+	if (!("muted" in opts) && "muted" in saved) this.muted = saved.muted;
+	if (!("soundEffects" in opts) && "soundEffects" in saved) this.soundEffects = saved.soundEffects;
+
 	// how many frames have passed
 	this.frame = 0;
 	this.resources = {};
 
 	this.cameraX = 0;
 	this.score = this.score || 0;
+	this.highScore = saved.highScore || 0;
 
 	this.scene = {
 		spiderman: null,
@@ -135,10 +159,10 @@ SpidermanGame.prototype.load = function() {
 	menu.innerHTML = 
 	'<div class="spiderman-game-menu-container">' +
 		'<div class="spiderman-game-menu-title">PAUSED</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-resume">RESUME</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-sounds">MUTE SOUNDS</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-music">MUTE MUSIC</div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-mute-slowmotion">TOGGLE SLOWMOTION</div>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-resume">RESUME</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-sounds">MUTE SOUNDS</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-music">MUTE MUSIC</button>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-mute-slowmotion">TOGGLE SLOWMOTION</button>' +
 	'</div>';
 	menu = menu.firstChild;
 	menu.style.display = "none";
@@ -154,6 +178,7 @@ SpidermanGame.prototype.load = function() {
 			self.soundEffects = true;
 			this.innerHTML = "MUTE SOUNDS";
 		}
+		saveSetting("soundEffects", self.soundEffects);
 	}
 
 	menu.querySelector(".spiderman-game-menu-button-mute-music").onclick = function() {
@@ -164,6 +189,7 @@ SpidermanGame.prototype.load = function() {
 			self.mute();
 			this.innerHTML = "UNMUTE MUSIC";
 		}
+		saveSetting("muted", self.muted);
 	}
 
 	menu.querySelector(".spiderman-game-menu-button-mute-slowmotion").onclick = function() {
@@ -173,6 +199,8 @@ SpidermanGame.prototype.load = function() {
 			self.setSlowmotion(true);
 		}
 	}
+	if (!this.soundEffects) menu.querySelector(".spiderman-game-menu-button-mute-sounds").innerHTML = "UNMUTE SOUNDS";
+	if (this.muted) menu.querySelector(".spiderman-game-menu-button-mute-music").innerHTML = "UNMUTE MUSIC";
 	document.body.appendChild(menu);
 	this.pauseMenu = menu;
 
@@ -181,7 +209,8 @@ SpidermanGame.prototype.load = function() {
 	'<div class="spiderman-game-menu-container">' +
 		'<div class="spiderman-game-menu-title">GAME OVER</div>' +
 		'<div class="spiderman-game-menu-title">FINAL SCORE: <span class="spiderman-game-score">0</span></div>' +
-		'<div class="spiderman-game-menu-button spiderman-game-menu-button-restart">RESTART</div>' +
+		'<div class="spiderman-game-menu-title">BEST: <span class="spiderman-game-best">0</span></div>' +
+		'<button type="button" class="spiderman-game-menu-button spiderman-game-menu-button-restart">RESTART</button>' +
 	'</div>';
 	gameoverMenu = gameoverMenu.firstChild;
 
@@ -197,11 +226,39 @@ SpidermanGame.prototype.load = function() {
 	document.addEventListener("keydown", function(e) {
 		var keyCode = e.keyCode || e.which;
 
-		// stop arrows and space from scrolling the page
-		if (keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
+		// stop arrows and space from scrolling the page (menu buttons keep Space)
+		if (e.target.tagName != "BUTTON" && keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
+
+		if (self.waiting) {
+			if (keyCode == 13) {
+				e.preventDefault();
+				self.start();
+			}
+			return;
+		}
+
+		// Enter or R restarts from the Game Over screen
+		if (self.gameIsOver && (keyCode == 13 || keyCode == 82)) {
+			self.restart();
+			return;
+		}
+
+		// M toggles music, using the menu button so its label stays correct
+		if (keyCode == 77 && !e.repeat) {
+			self.pauseMenu.querySelector(".spiderman-game-menu-button-mute-music").click();
+		}
+
+		// F toggles fullscreen
+		if (keyCode == 70 && !e.repeat) {
+			if (document.fullscreenElement) {
+				document.exitFullscreen();
+			} else if (document.documentElement.requestFullscreen) {
+				document.documentElement.requestFullscreen();
+			}
+		}
 
 		// fire this on the FIRST keydown callback
-		if (keyCode == KEY.ESC && !self.escapeKey && !self.gameIsOver) {
+		if ((keyCode == KEY.ESC || keyCode == 80) && !self.escapeKey && !self.gameIsOver) {
 			self.escapeKey = true;
 			if (self.paused) {
 				self.unpause();
@@ -216,7 +273,7 @@ SpidermanGame.prototype.load = function() {
 
 	document.addEventListener("keyup", function(e) {
 		var keyCode = e.keyCode || e.which;
-		if (keyCode == KEY.ESC) {
+		if (keyCode == KEY.ESC || keyCode == 80) {
 			self.escapeKey = false;
 		}
 
@@ -228,11 +285,27 @@ SpidermanGame.prototype.load = function() {
 		var held = self.spiderman.keydowns.slice();
 		for (var i = 0; i < held.length; i++) self.spiderman.keyup(held[i]);
 		self.escapeKey = false;
-		if (self.scene.spiderman && !self.paused && !self.gameIsOver) self.pause();
+		if (self.scene.spiderman && !self.waiting && !self.paused && !self.gameIsOver) self.pause();
+	});
+
+	var touchButtons = document.querySelectorAll(".touch-controls button");
+	Array.prototype.forEach.call(touchButtons, function(button) {
+		var keyCode = Number(button.getAttribute("data-key"));
+		button.addEventListener("pointerdown", function(e) {
+			e.preventDefault();
+			self.resumeMusic();
+			self.spiderman.keydown(keyCode);
+		});
+		["pointerup", "pointercancel", "pointerleave"].forEach(function(type) {
+			button.addEventListener(type, function() {
+				if (self.spiderman.keyIsDown(keyCode)) self.spiderman.keyup(keyCode);
+			});
+		});
 	});
 
 	window.addEventListener("resize", function() {
 		// resizing might change the canvas position, re position the menu if it is visible
+		if (self.waiting) self.positionStartMenu();
 		if (self.paused) {
 			self.showPauseMenu();
 		}
@@ -278,9 +351,11 @@ SpidermanGame.prototype.load = function() {
 
 				self.scene.spiderman = spiderman;
 				self.scene.roofs = [roof];
+				// place Spider-Man on the roof for the still first frame
+				spiderman.y = roof.y - self.resources.STANDING.height * spiderman.scale - 1;
 				self.update();
+				self.showStartMenu();
 				self.run();
-				self.playSound(AUDIO_LOOP[0], false, 0);
 
 				// if game was muted in initial options
 				if (self.muted) self.mute();
@@ -328,17 +403,50 @@ SpidermanGame.prototype.setSlowmotion = function(slowmo) {
 SpidermanGame.prototype.mute = function() {
 	this.muted = true;
 
-	for (var audio in AUDIO_RESOURCES) {
-		AUDIO_RESOURCES[audio].volume = 0;
+	for (var i = 0; i < AUDIO_LOOP.length; i++) {
+		AUDIO_RESOURCES[AUDIO_LOOP[i]].volume = 0;
 	}
 }
 
 SpidermanGame.prototype.unmute = function() {
 	this.muted = false;
 
-	for (var audio in AUDIO_RESOURCES) {
-		AUDIO_RESOURCES[audio].volume = 1;
+	for (var i = 0; i < AUDIO_LOOP.length; i++) {
+		AUDIO_RESOURCES[AUDIO_LOOP[i]].volume = 1;
 	}
+}
+
+// freeze the first frame until the player presses start
+SpidermanGame.prototype.showStartMenu = function() {
+	var self = this;
+	var menu = document.createElement("div");
+	menu.className = "spiderman-game-menu-container";
+	menu.innerHTML =
+		'<div class="spiderman-game-menu-title">SPIDER-MAN</div>' +
+		'<button type="button" class="spiderman-game-menu-button">START</button>';
+	menu.querySelector("button").onclick = function() {
+		self.start();
+	}
+	document.body.appendChild(menu);
+	this.startMenu = menu;
+	this.waiting = true;
+	this.positionStartMenu();
+	menu.querySelector("button").focus();
+}
+
+SpidermanGame.prototype.positionStartMenu = function() {
+	var rect = this.canvas.getBoundingClientRect();
+	this.startMenu.style.display = "block";
+	this.startMenu.style.left = (rect.left + rect.width / 2) + "px";
+	this.startMenu.style.top = (rect.top + rect.height / 2) + "px";
+}
+
+SpidermanGame.prototype.start = function() {
+	if (!this.waiting) return;
+	this.waiting = false;
+	this.startMenu.style.display = "none";
+	this.startMenu.querySelector("button").blur();
+	this.resumeMusic();
 }
 
 SpidermanGame.prototype.showPauseMenu = function() {
@@ -350,21 +458,22 @@ SpidermanGame.prototype.showPauseMenu = function() {
 	var top = canvasRect.top;
 
 	this.pauseMenu.style.display = "block";
-	this.pauseMenu.style.left = (left + this.canvas.width / 2) + "px";
-	this.pauseMenu.style.top = (top + this.canvas.height / 2) + "px";
+	this.pauseMenu.style.left = (left + canvasRect.width / 2) + "px";
+	this.pauseMenu.style.top = (top + canvasRect.height / 2) + "px";
 }
 
 SpidermanGame.prototype.showGameoverMenu = function() {
 	var gameoverMenu = this.gameoverMenu;
 	this.gameoverMenu.querySelector(".spiderman-game-score").innerHTML = this.score;
+	this.gameoverMenu.querySelector(".spiderman-game-best").innerHTML = this.highScore;
 
 	var canvasRect = this.canvas.getBoundingClientRect(); // includes CSS translations
 	var left = canvasRect.left;
 	var top = canvasRect.top;
 
 	this.gameoverMenu.style.display = "block";
-	this.gameoverMenu.style.left = (left + this.canvas.width / 2) + "px";
-	this.gameoverMenu.style.top = (top + this.canvas.height / 2) + "px";
+	this.gameoverMenu.style.left = (left + canvasRect.width / 2) + "px";
+	this.gameoverMenu.style.top = (top + canvasRect.height / 2) + "px";
 }
 
 SpidermanGame.prototype.pause = function() {
@@ -405,7 +514,7 @@ SpidermanGame.prototype.currentTrack = 0;
 // plays the current music track if it is not already playing
 SpidermanGame.prototype.resumeMusic = function() {
 	var track = AUDIO_RESOURCES[AUDIO_LOOP[this.currentTrack]];
-	if (track.paused && !this.paused && !this.gameIsOver) this.playSound(track);
+	if (track.paused && !this.waiting && !this.paused && !this.gameIsOver) this.playSound(track);
 }
 
 SpidermanGame.prototype.pauseSound = function(audio) {
@@ -416,6 +525,11 @@ SpidermanGame.prototype.pauseSound = function(audio) {
 	if (AUDIO_RESOURCES[audio]) {
 		AUDIO_RESOURCES[audio].pause();
 	}
+}
+
+// one level for every 5 defeated enemies
+SpidermanGame.prototype.level = function() {
+	return Math.floor(this.score / 5) + 1;
 }
 
 SpidermanGame.prototype.drawBackground = function() {
@@ -462,6 +576,7 @@ SpidermanGame.prototype.drawEnemies = function() {
 }
 
 SpidermanGame.prototype.update = function() {
+	if (this.waiting) return;
 	if (this.paused) return;
 	if (this.gameIsOver) return;
 
@@ -488,6 +603,8 @@ SpidermanGame.prototype.update = function() {
 	this.ctx.textAlign = "center";
 	this.ctx.textBaseline = "top";
 	this.ctx.fillText(this.score, this.canvas.width / 2, 5);
+	this.ctx.font = "12px SpidermanGamePixelFont, Monospace, Helvetica";
+	this.ctx.fillText("LEVEL " + this.level(), this.canvas.width / 2, 30);
 
 	var flying = projectiles.slice();
 	for (var i = 0; i < flying.length; i++) {
@@ -634,6 +751,10 @@ SpidermanGame.prototype.restart = function() {
 SpidermanGame.prototype.gameover = function() {
 	if (this.gameIsOver) return;
 	this.gameIsOver = true;
+	if (this.score > this.highScore) {
+		this.highScore = this.score;
+		saveSetting("highScore", this.highScore);
+	}
 	this.pauseSound(AUDIO_LOOP[this.currentTrack]);
 
 	this.showGameoverMenu();
@@ -760,11 +881,19 @@ SpiderMan.prototype.stateImage = function() {
 	return image;
 }
 
+var KEY_ALIASES = {
+	65: KEY.ARROW_LEFT,
+	68: KEY.ARROW_RIGHT,
+	87: KEY.ARROW_UP,
+};
+
 SpiderMan.prototype.keydown = function(keyCode) {
+	keyCode = KEY_ALIASES[keyCode] || keyCode;
 	if (!this.keyIsDown(keyCode)) this.keydowns.push(keyCode);
 }
 
 SpiderMan.prototype.keyup = function(keyCode) {
+	keyCode = KEY_ALIASES[keyCode] || keyCode;
 	this.runningFrame = 0;
 
 	if (keyCode == KEY.ARROW_RIGHT || keyCode == KEY.ARROW_LEFT) {
@@ -1136,7 +1265,7 @@ Enemy.prototype.update = function() {
 
 	var isInScreen = this.x - this.game.cameraX <= this.canvas.width;
 
-	if (this.frame % 100 === 0 && isInScreen) {
+	if (this.frame % Math.max(50, 110 - this.game.level() * 10) === 0 && isInScreen) {
 		this.shoot();
 	}
 
