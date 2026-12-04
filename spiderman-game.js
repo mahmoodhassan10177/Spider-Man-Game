@@ -454,6 +454,8 @@ SpidermanGame.prototype.drawRoofs = function() {
 SpidermanGame.prototype.drawEnemies = function() {
 	var enemies = this.scene.enemies;
 
+	// iterate over a copy because enemies can remove themselves
+	enemies = enemies.slice();
 	for (var i = 0; i < enemies.length; i++) {
 		enemies[i].update();
 	}
@@ -1106,6 +1108,7 @@ Enemy.prototype.update = function() {
 
 	if (this.health <= 0) {
 		this.remove();
+		return;
 	}
 
 	this.drawHealthbar();
