@@ -248,6 +248,15 @@ SpidermanGame.prototype.load = function() {
 			self.pauseMenu.querySelector(".spiderman-game-menu-button-mute-music").click();
 		}
 
+		// F toggles fullscreen
+		if (keyCode == 70 && !e.repeat) {
+			if (document.fullscreenElement) {
+				document.exitFullscreen();
+			} else if (document.documentElement.requestFullscreen) {
+				document.documentElement.requestFullscreen();
+			}
+		}
+
 		// fire this on the FIRST keydown callback
 		if ((keyCode == KEY.ESC || keyCode == 80) && !self.escapeKey && !self.gameIsOver) {
 			self.escapeKey = true;
