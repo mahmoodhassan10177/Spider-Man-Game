@@ -6,16 +6,14 @@
 var RESOURCES_FOLDER_PATH = "";
 
 var requestAnimationFrame = (function() {
-	if (window.requestAnimationFrame) return window.requestAnimationFrame;
+	if (window.requestAnimationFrame) return window.requestAnimationFrame.bind(window);
 	if (window.oRequestAnimationFrame) return window.oRequestAnimationFrame;
 	if (window.msRequestAnimationFrame) return window.msRequestAnimationFrame;
 	if (window.mozRequestAnimationFrame) return window.mozRequestAnimationFrame;
 	return function(callback) {
-		setTimeout(callback, 1000 / 60);
+		setTimeout(function() { callback(Date.now()); }, 1000 / 60);
 	}
 })();
-
-window.requestAnimFrame = requestAnimationFrame;
 
 var link = document.createElement("link");
 link.setAttribute("rel", "stylesheet");
@@ -281,6 +279,7 @@ SpidermanGame.prototype.load = function() {
 				self.scene.spiderman = spiderman;
 				self.scene.roofs = [roof];
 				self.update();
+				self.run();
 				self.playSound(AUDIO_LOOP[0], false, 0);
 
 				// if game was muted in initial options
@@ -314,17 +313,11 @@ SpidermanGame.prototype.setSlowmotion = function(slowmo) {
 	if (slowmo) {
 		this.slowmotion = true;
 
-		window.requestAnimFrame = function(callback) {
-			setTimeout(callback, 1000 / 10);
-		}
-
 		for (var audio in AUDIO_RESOURCES) {
 			AUDIO_RESOURCES[audio].playbackRate = 0.5;
 		}
 	} else {
 		this.slowmotion = false;
-
-		window.requestAnimFrame = requestAnimationFrame;
 
 		for (var audio in AUDIO_RESOURCES) {
 			AUDIO_RESOURCES[audio].playbackRate = 1;
@@ -386,8 +379,6 @@ SpidermanGame.prototype.unpause = function() {
 
 	this.pauseMenu.style.display = "none";
 	this.resumeMusic();
-
-	this.update();
 }
 
 SpidermanGame.prototype.playSound = function(audio, clone, currentTime) {
@@ -507,7 +498,32 @@ SpidermanGame.prototype.update = function() {
 		}
 	}
 
-	requestAnimFrame(this.update.bind(this));
+}
+
+// one loop with a fixed timestep, so speed does not depend on the display refresh rate
+SpidermanGame.prototype.run = function() {
+	if (this.running) return;
+	this.running = true;
+
+	var self = this;
+	var last = null;
+	var pending = 0;
+
+	function tick(now) {
+		if (last === null) last = now;
+		pending += Math.min(now - last, 250);
+		last = now;
+
+		var step = 1000 / (self.slowmotion ? 10 : 60);
+		while (pending >= step) {
+			self.update();
+			pending -= step;
+		}
+
+		requestAnimationFrame(tick);
+	}
+
+	requestAnimationFrame(tick);
 }
 
 SpidermanGame.prototype.addProjectile = function(projectile) {
@@ -608,8 +624,6 @@ SpidermanGame.prototype.restart = function() {
 	this.gameoverMenu.style.display = "none";
 	this.pauseMenu.style.display = "none";
 	this.resumeMusic();
-
-	this.update();
 }
 
 SpidermanGame.prototype.gameover = function() {
