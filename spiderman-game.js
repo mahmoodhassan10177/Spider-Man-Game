@@ -200,8 +200,14 @@ SpidermanGame.prototype.load = function() {
 		// stop arrows and space from scrolling the page
 		if (keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
 
+		// Enter or R restarts from the Game Over screen
+		if (self.gameIsOver && (keyCode == 13 || keyCode == 82)) {
+			self.restart();
+			return;
+		}
+
 		// fire this on the FIRST keydown callback
-		if (keyCode == KEY.ESC && !self.escapeKey && !self.gameIsOver) {
+		if ((keyCode == KEY.ESC || keyCode == 80) && !self.escapeKey && !self.gameIsOver) {
 			self.escapeKey = true;
 			if (self.paused) {
 				self.unpause();
@@ -216,7 +222,7 @@ SpidermanGame.prototype.load = function() {
 
 	document.addEventListener("keyup", function(e) {
 		var keyCode = e.keyCode || e.which;
-		if (keyCode == KEY.ESC) {
+		if (keyCode == KEY.ESC || keyCode == 80) {
 			self.escapeKey = false;
 		}
 
