@@ -627,6 +627,7 @@ SpidermanGame.prototype.restart = function() {
 }
 
 SpidermanGame.prototype.gameover = function() {
+	if (this.gameIsOver) return;
 	this.gameIsOver = true;
 	this.pauseSound(AUDIO_LOOP[this.currentTrack]);
 
@@ -704,7 +705,7 @@ SpiderMan.prototype.removeState = function(state) {
 
 SpiderMan.prototype.handleHitWithProjectile = function(projectile) {
 	if (projectile.name != "WEB") {
-		this.health -= projectile.damage;
+		this.health = Math.max(0, this.health - projectile.damage);
 		this.wasDamagedOnPreviousFrame = true;
 	}
 }
@@ -893,7 +894,7 @@ SpiderMan.prototype.update = function() {
 		this.addState("SHOOT");
 	}
 
-	if (this.y >= this.canvas.height || !this.health || !this.web) {
+	if (this.y >= this.canvas.height || this.health <= 0 || !this.web) {
 		this.game.gameover();
 	}
 
