@@ -199,6 +199,9 @@ SpidermanGame.prototype.load = function() {
 	document.addEventListener("keydown", function(e) {
 		var keyCode = e.keyCode || e.which;
 
+		// stop arrows and space from scrolling the page
+		if (keyCode >= KEY.SPACEBAR && keyCode <= KEY.ARROW_DOWN) e.preventDefault();
+
 		// fire this on the FIRST keydown callback
 		if (keyCode == KEY.ESC && !self.escapeKey) {
 			self.escapeKey = true;
@@ -709,7 +712,7 @@ SpiderMan.prototype.stateImage = function() {
 }
 
 SpiderMan.prototype.keydown = function(keyCode) {
-	this.keydowns.push(keyCode);
+	if (!this.keyIsDown(keyCode)) this.keydowns.push(keyCode);
 }
 
 SpiderMan.prototype.keyup = function(keyCode) {
