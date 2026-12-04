@@ -894,7 +894,7 @@ SpiderMan.prototype.update = function() {
 		this.addState("SHOOT");
 	}
 
-	if (this.y >= this.canvas.height || this.health <= 0 || !this.web) {
+	if (this.y >= this.canvas.height || this.health <= 0) {
 		this.game.gameover();
 	}
 
@@ -962,6 +962,8 @@ SpiderMan.prototype.update = function() {
 	}
 
 	this.regenerate();
+	// slowly refill web so running out is not a dead end
+	if (this.web < 10 && this.frame % 90 === 89) this.web++;
 	this.drawHealthbar();
 	this.drawWebbar();
 
